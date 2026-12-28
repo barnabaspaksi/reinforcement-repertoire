@@ -46,6 +46,13 @@ def test_theory_docstring_is_complete(spec):
     assert "S&B" in spec.doc or "§" in spec.doc
 
 
+def test_chapter_map_is_current():
+    from rlsuite.cli import CHAPTERS, book_map
+
+    assert {s.book.removeprefix("ext ").split(".")[0] for s in specs()} == set(CHAPTERS)
+    assert (ROOT.parent / "docs" / "BOOK_MAP.md").read_text().strip() == book_map().strip()
+
+
 def test_every_algorithm_has_a_preset():
     assert {s.name for s in specs()} == set(PRESETS)
 

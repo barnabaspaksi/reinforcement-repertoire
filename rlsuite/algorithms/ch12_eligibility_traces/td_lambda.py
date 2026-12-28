@@ -1,6 +1,6 @@
 """Semi-gradient TD(lambda) with accumulating or replacing traces: the backward view.
 
-Book:         S&B §12.2 (eqs. 12.5 to 12.7, box); replacing traces, §12.5 and eq. 12.11.
+Book:         S&B §12.2 (eqs. 12.5 to 12.7, box); replacing traces, §12.5.
 Rule:         z <- gamma lam z + grad v(S,w);  w <- w + alpha delta z, delta the one-step TD error.
 Convergence:  On-policy with linear v and decreasing alpha: with probability one (Tsitsiklis & Van Roy, 1997), with
               VE <= (1 - gamma lam)/(1 - gamma) min VE.
