@@ -1,0 +1,32 @@
+[build-system]
+requires = ["setuptools>=68"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "rlsuite"
+version = "0.1.0"
+description = "Reinforcement learning algorithms mapped chapter by chapter to Sutton & Barto (2nd ed.), with Bertsekas-style approximate dynamic programming and deep extensions."
+readme = "README.md"
+requires-python = ">=3.11"
+dependencies = ["numpy>=1.26", "scipy>=1.11", "gymnasium[toy-text,classic-control]>=1.1"]
+
+[project.optional-dependencies]
+deep = ["torch>=2.2"]
+dev = ["pytest>=8", "ruff>=0.5"]
+
+[project.scripts]
+rlsuite = "rlsuite.cli:main"
+
+[tool.setuptools.packages.find]
+include = ["rlsuite*"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+markers = ["slow: learning runs that take more than a few seconds each"]
+
+[tool.ruff]
+line-length = 110
+
+[tool.ruff.lint]
+select = ["E", "F", "I", "B", "UP", "NPY"]
+ignore = ["E741", "E731", "B905", "E702"]
