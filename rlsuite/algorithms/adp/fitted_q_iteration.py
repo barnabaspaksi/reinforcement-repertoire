@@ -18,7 +18,7 @@ import numpy as np
 
 from ...approach_utils.online import _discrete, resolve_features
 from ...approach_utils.policies import argmax
-from ...core.agent import BatchAgent
+from ...core.agent import BatchAgent, agent_rng
 from ...core.registry import register
 
 
@@ -46,7 +46,7 @@ class FittedQIteration(BatchAgent):
     def __init__(self, features, n_actions, *, gamma=0.99, iterations=100, regressor=RidgeRegressor, seed=None):
         self.features, self.n_actions, self.gamma = features, n_actions, gamma
         self.iterations, self.regressor = iterations, regressor
-        self.rng = np.random.default_rng(seed)
+        self.rng = agent_rng(seed)
         self.models = []
 
     @classmethod

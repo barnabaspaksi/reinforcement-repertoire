@@ -19,7 +19,7 @@ import numpy as np
 
 from ...approach_utils.policies import UniformPolicy, argmax, sample
 from ...approach_utils.simulators import make_simulator
-from ...core.agent import ActingAgent
+from ...core.agent import ActingAgent, agent_rng
 from ...core.registry import register
 
 
@@ -30,11 +30,11 @@ class Rollout(ActingAgent):
     def __init__(self, simulator, *, base=None, gamma=1.0, n_sims=20, horizon=200, seed=None):
         self.sim, self.base = simulator, base or UniformPolicy(simulator.n_actions)
         self.gamma, self.n_sims, self.horizon = gamma, n_sims, horizon
-        self.rng = np.random.default_rng(seed)
+        self.rng = agent_rng(seed)
 
     @classmethod
-    def for_env(cls, env, *, seed=None, policy=None, **kwargs):
-        return cls(make_simulator(env, np.random.default_rng(seed)), seed=seed, base=policy, **kwargs)
+    def for_env(cls, env, *, seed=None, **kwargs):
+        return cls(make_simulator(env, agent_rng(seed, stream=2)), seed=seed, **kwargs)
 
     def simulate(self, obs, a) -> float:
         state, G, discount = self.sim.root(obs), 0.0, 1.0

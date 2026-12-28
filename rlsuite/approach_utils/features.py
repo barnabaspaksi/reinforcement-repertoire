@@ -12,6 +12,7 @@ A rule of thumb for the step size is alpha = 1 / (tau E[x'x]), which learns in a
     CoarseCoding      binary receptive fields; their width sets the initial generalisation (§9.5.3).
     TileCoding        binary with a constant number of active features, so alpha is easy to set (§9.5.4).
     RBF               smooth coarse coding; more tuning, seldom better (§9.5.5).
+    Identity          the raw observation vector, optionally with a bias term.
     Table             an arbitrary given matrix; used by counterexamples such as Baird's.
 
 `feature_map.n` is the dimension and calling the map returns a dense vector.
@@ -39,6 +40,17 @@ class OneHot:
 
     def __call__(self, obs):
         return self._eye[int(obs)]
+
+
+class Identity:
+    """The observation vector itself, with a constant 1 appended if `bias`."""
+
+    def __init__(self, n: int, bias: bool = True):
+        self.n, self.bias = n + bias, bias
+
+    def __call__(self, obs):
+        x = np.asarray(obs, float).reshape(-1)
+        return np.append(x, 1.0) if self.bias else x
 
 
 class Table:

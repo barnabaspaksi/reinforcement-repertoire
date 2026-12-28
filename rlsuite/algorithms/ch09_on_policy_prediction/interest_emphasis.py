@@ -7,7 +7,8 @@ Convergence:  As n-step semi-gradient TD, but to a fixed point of VE weighted by
               For Monte Carlo updates M_t = I_t, as nothing is bootstrapped from.
 Cost:         As n-step TD plus n scalars.
 Pitfalls:     States used as bootstrap targets inherit emphasis even if their own interest is zero; leaving that
-              out biases the states of interest. Uneven interest raises the effective step size, so lower alpha.
+              out biases the states of interest. The emphasis grows to 1/(1-gamma^n), and without
+              bound in long episodes with gamma = 1, so alpha must shrink accordingly.
 Use when:     Limited capacity should go to some states, for instance early states in long discounted episodes.
 Beyond S&B:   Sutton, Mahmood & White (2016). The off-policy version with ratios restores stability, see
               ch11_off_policy_approximation/emphatic_td.py.

@@ -23,7 +23,7 @@ from typing import NamedTuple
 import gymnasium as gym
 import numpy as np
 
-from ..core.agent import Agent
+from ..core.agent import Agent, agent_rng
 from .features import FeatureMap, default_features
 from .policies import EpsilonGreedy, Exploration, Policy, UniformPolicy, argmax, epsilon_greedy, sample
 from .schedules import Schedule, as_schedule
@@ -34,7 +34,7 @@ class OnlineAgent(Agent):
 
     def __init__(self, *, gamma: float, seed: int | None):
         self.gamma = gamma
-        self.rng = np.random.default_rng(seed)
+        self.rng = agent_rng(seed)
         self.episode = 0
         self._prob = 1.0
         self.p = self.p2 = 1.0
@@ -86,7 +86,7 @@ class OnlineAgent(Agent):
 def _discrete(space: gym.Space, what: str) -> int:
     if not isinstance(space, gym.spaces.Discrete) or space.start != 0:
         raise ValueError(f"this algorithm needs a zero-based Discrete {what} space, got {space}. "
-                         "Wrap the environment (see rlsuite.tasks.wrappers) or use a function-approximation method.")
+                         "Wrap the environment (see rlsuite.tasks.task_utils) or use a function-approximation method.")
     return int(space.n)
 
 

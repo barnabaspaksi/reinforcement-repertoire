@@ -17,7 +17,7 @@ import numpy as np
 
 from ...approach_utils.online import _discrete, resolve_features
 from ...approach_utils.policies import argmax
-from ...core.agent import BatchAgent
+from ...core.agent import BatchAgent, agent_rng
 from ...core.registry import register
 
 
@@ -28,7 +28,7 @@ class LSPI(BatchAgent):
         self.features, self.n_actions, self.gamma = features, n_actions, gamma
         self.ridge, self.tol, self.max_iterations = ridge, tol, max_iterations
         self.W = np.zeros((n_actions, features.n))
-        self.rng = np.random.default_rng(seed)
+        self.rng = agent_rng(seed)
         self.iterations = 0
 
     @classmethod
@@ -50,8 +50,10 @@ class LSPI(BatchAgent):
         X2 = np.array([self.features(t.next_obs) for t in data])
         X2[[t.terminated for t in data]] = 0.0
         r = np.array([t.reward for t in data])
+        self.iterations = 0
         F = self._state_action(X, np.array([int(t.action) for t in data]))
-        for self.iterations in range(1, self.max_iterations + 1):
+        for _ in range(self.max_iterations):
+            self.iterations += 1
             F2 = self._state_action(X2, (X2 @ self.W.T).argmax(1))
             W = self._evaluate(F, F2, r).reshape(self.W.shape)
             change, self.W = np.abs(W - self.W).max(), W

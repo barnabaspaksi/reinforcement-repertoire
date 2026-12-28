@@ -17,7 +17,7 @@ Beyond S&B:   LSTD (Bradtke & Barto, 1996; Boyan, 2002) is the same idea with li
 import numpy as np
 
 from ...approach_utils.online import _discrete
-from ...core.agent import BatchAgent
+from ...core.agent import BatchAgent, agent_rng
 from ...core.registry import register
 
 
@@ -28,7 +28,7 @@ class BatchTD(BatchAgent):
         self.V = np.zeros(n_states)
         self.n_actions, self.gamma, self.solver = n_actions, gamma, solver
         self.alpha, self.tol, self.max_sweeps = alpha, tol, max_sweeps
-        self.rng = np.random.default_rng(seed)
+        self.rng = agent_rng(seed)
 
     @classmethod
     def for_env(cls, env, **kwargs):

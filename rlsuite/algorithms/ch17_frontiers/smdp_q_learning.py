@@ -28,8 +28,10 @@ from ...core.registry import register
 class SMDPQLearning(OnlineAgent):
     """`options` is a list of `Option`; the default is the set of primitive actions."""
 
-    def __init__(self, n_states, n_actions, *, options=None, gamma=1.0, alpha=0.1, epsilon=0.1, seed=None):
+    def __init__(self, n_states, n_actions, *, options=None, gamma=1.0, alpha=0.1, epsilon=0.1, interrupt=False,
+                 seed=None):
         super().__init__(gamma=gamma, seed=seed)
+        self.interrupt, self._running = interrupt, None
         self.options = options or primitive_options(n_actions)
         self.alpha, self.epsilon = as_schedule(alpha), as_schedule(epsilon)
         self.Q = np.zeros((n_states, len(self.options)))
@@ -69,7 +71,14 @@ class SMDPQLearning(OnlineAgent):
         self.Q[s, o] += self.alpha(int(self.N[s, o])) * (target - self.Q[s, o])
         self._o = None
 
+    def reset(self):
+        self._running = None
+
     def act(self, obs):
-        """Greedy over options at every step, i.e. options may be interrupted, which never hurts (§17.2)."""
+        """Greedy over options. A chosen option runs until it terminates, unless `interrupt` is set: then the choice
+        is made afresh at every step, which never hurts if Q is accurate (§17.2), but can loop if it is not."""
         s = int(obs)
-        return self.options[self._choose(s, 0.0)].policy(s)
+        o = self._running
+        if o is None or self.interrupt or self.rng.random() < self.options[o].termination(s):
+            self._running = o = self._choose(s, 0.0)
+        return self.options[o].policy(s)

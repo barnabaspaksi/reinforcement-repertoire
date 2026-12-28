@@ -32,7 +32,7 @@ class PolicyIteration(Planner):
         nS, nA = self.mdp.n_states, self.mdp.n_actions
         policy = np.full((nS, nA), 1.0 / nA) if self.initial is None else np.asarray(self.initial, float)
         residuals, v_old = [], np.zeros(nS)
-        for k in range(1, self.max_iterations + 1):
+        for _ in range(self.max_iterations):
             v = self.mdp.evaluate(policy)
             q = self.mdp.q_from_v(v)
             residuals.append(float(np.abs(v - v_old).max()))
@@ -43,4 +43,4 @@ class PolicyIteration(Planner):
             if not improve.any():
                 break
             policy = np.where(improve[:, None], np.eye(nA)[q.argmax(1)], policy)
-        return Solution(v, q, policy, k, residuals)
+        return Solution(v, q, policy, len(residuals), residuals)

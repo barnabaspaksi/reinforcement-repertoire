@@ -8,7 +8,8 @@ Convergence:  Regret of order sqrt(H^4 S A T) up to logs in the episodic case wi
 Cost:         O(A) per step and O(S A) memory, as Q-learning.
 Pitfalls:     The bonus with theoretical constants explores for an unreasonably long time; c is a tuning parameter.
               With alpha = 1/k in place of alpha_k the optimism of early targets is averaged in for ever and
-              the bound becomes exponential in H. Rewards should lie in [0, 1].
+              the bound becomes exponential in H. Rewards should lie in [0, 1]. The final Q still contains bonuses,
+              so `act` recommends the most played action instead of the greedy one.
 Use when:     Hard-exploration tables where a model is too large to keep.
 Beyond S&B:   Count-based bonuses for large spaces use pseudo-counts (Bellemare et al., 2016) or random network
               distillation (Burda et al., 2019).
@@ -41,3 +42,6 @@ class UCBQLearning(TabularControl):
         target = r + bonus + (0.0 if done else self.gamma * self.Q[s2].max())
         self.Q_hat[s, a] += alpha * (target - self.Q_hat[s, a])
         self.Q[s, a] = min(self.Q[s, a], self.Q_hat[s, a])
+
+    def act(self, obs):
+        return argmax(self.N[int(obs)], self.rng)

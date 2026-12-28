@@ -9,7 +9,8 @@ Convergence:  T is a gamma-contraction in the sup norm: linear rate gamma, so ab
 Cost:         O(S^2 A) per sweep, O(S A b) with b successors per pair.
 Pitfalls:     Stopping when the change is below eps leaves an error up to eps gamma/(1-gamma), and the greedy
               policy can lose twice that. The McQueen-Porteus bounds (`bounds=True`) give two-sided bounds on
-              v* from the smallest and largest change, and their midpoint is a much better final estimate.
+              v* from the smallest and largest change; their midpoint is a much better final estimate if the
+              chain is aperiodic, since then the spread of the changes shrinks faster than gamma^k.
 Use when:     Moderate gamma, or problems too large for linear solves.
 Beyond S&B:   Bertsekas, Dynamic Programming and Optimal Control Vol. II, for bounds and shortest-path theory.
               On chain-like problems Gauss-Seidel orderings help; see asynchronous_value_iteration.py.

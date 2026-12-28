@@ -9,7 +9,7 @@ from typing import Any, NamedTuple
 import gymnasium as gym
 import numpy as np
 
-from .agent import Agent
+from .agent import Agent, agent_rng
 
 
 class Transition(NamedTuple):
@@ -78,6 +78,7 @@ def evaluate(env: gym.Env, agent: Agent, *, episodes: int = 20, max_steps: int =
     history = History()
     for _ in range(episodes):
         obs, _ = env.reset(seed=seed)
+        agent.reset()
         seed, ret, length = None, 0.0, 0
         for _ in range(max_steps):
             obs, reward, terminated, truncated, _ = env.step(agent.act(obs))
@@ -93,7 +94,7 @@ def evaluate(env: gym.Env, agent: Agent, *, episodes: int = 20, max_steps: int =
 
 def collect(env: gym.Env, policy, *, steps: int, seed: int | None = None) -> list[Transition]:
     """Gather a batch with `policy` (anything with `probs(obs)`), recording behaviour probabilities."""
-    rng = np.random.default_rng(seed)
+    rng = agent_rng(seed)
     data: list[Transition] = []
     obs, _ = env.reset(seed=seed)
     while len(data) < steps:

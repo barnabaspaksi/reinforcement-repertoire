@@ -27,14 +27,15 @@ class DutchTraceMC(LinearPrediction):
             raise ValueError("this algorithm is defined for gamma = 1")
 
     def _begin(self):
-        self._a, self.z, self._outcome = self.w.copy(), np.zeros(self.features.n), None
+        self._aux, self.z, self._reward = self.w.copy(), np.zeros(self.features.n), 0.0
 
     def _update(self, x, a, r, x2, a2, done):
-        if self._outcome:
+        if self._reward != 0.0:
             raise ValueError("a reward before the final step: use true_online_td with lam=1 instead")
-        self._a -= self.alpha * x * (x @ self._a)
+        self._aux -= self.alpha * x * (x @ self._aux)
         self.z += (1.0 - self.alpha * self.z @ x) * x
-        self._outcome = r + self.w @ x2  # x2 is zero after termination
+        self._reward, self._last = r, x2
 
     def _finish(self):
-        self.w = self._a + self.alpha * self._outcome * self.z
+        outcome = self._reward + self.w @ self._last  # the last features are zero after termination
+        self.w = self._aux + self.alpha * outcome * self.z

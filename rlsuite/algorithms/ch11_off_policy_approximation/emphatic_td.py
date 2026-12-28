@@ -7,7 +7,8 @@ Convergence:  Off-policy stable for linear v: the emphasis reweights states so t
 Cost:         O(d) per step, one weight vector and one step size.
 Pitfalls:     M is a product of ratios and has very high, often infinite, variance. On Baird's counterexample the
               expected updates converge, but S&B report that it is nigh impossible to get consistent results
-              in simulation. Very small alpha is needed.
+              in simulation. Very small alpha is needed. Even
+              on-policy M reaches 1/(1-gamma), so with gamma = 1 it grows with the episode length.
 Use when:     Moderate off-policyness and frequent termination or small gamma, which bound the followon trace.
 Beyond S&B:   Hallak et al. (2016) bound the variance by a decay parameter at the price of bias. With an accurate
               ratio of state distributions the same stability results without the product (Liu et al., 2018).

@@ -7,6 +7,8 @@ Convergence:  Q -> q* and pi -> pi* if b is soft, so that every pair is visited 
 Cost:         O(1) per step after the episode ends.
 Pitfalls:     It learns only from the greedy tails of episodes. When exploratory actions are frequent, the
               early part of long episodes is learned extremely slowly. This is the main reason to prefer TD.
+              With optimistic initial values it can stall for ever: untried actions look greedy, so every tail is
+              cut at once and nothing is learned to correct them. Set `q0` below all plausible returns.
 Use when:     Short episodes with a soft logging policy; otherwise mostly of conceptual value.
 Beyond S&B:   Watkins's Q(lambda) cuts traces for the same reason (§12.10). Tree backup (§7.5) and Retrace
               (Munos et al., 2016) keep learning after exploratory actions, without high variance.

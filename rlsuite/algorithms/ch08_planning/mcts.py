@@ -23,7 +23,7 @@ import numpy as np
 
 from ...approach_utils.policies import UniformPolicy, argmax, sample
 from ...approach_utils.simulators import make_simulator
-from ...core.agent import ActingAgent
+from ...core.agent import ActingAgent, agent_rng
 from ...core.registry import register
 
 
@@ -48,11 +48,11 @@ class MCTS(ActingAgent):
         self.sim, self.gamma, self.n_sims, self.c = simulator, gamma, n_sims, c
         self.base = base or UniformPolicy(simulator.n_actions)
         self.rollout_depth, self.leaf_value, self.prior = rollout_depth, leaf_value, prior
-        self.rng = np.random.default_rng(seed)
+        self.rng = agent_rng(seed)
 
     @classmethod
     def for_env(cls, env, *, seed=None, **kwargs):
-        return cls(make_simulator(env, np.random.default_rng(seed)), seed=seed, **kwargs)
+        return cls(make_simulator(env, agent_rng(seed, stream=2)), seed=seed, **kwargs)
 
     def _new_node(self, obs):
         return _Node(self.sim.n_actions, None if self.prior is None else np.asarray(self.prior(obs), float))

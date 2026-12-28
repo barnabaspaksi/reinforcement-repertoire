@@ -10,7 +10,7 @@ import copy
 
 import numpy as np
 
-from ..core.mdp import TabularMDP
+from ..core.mdp import TabularMDP, mdp_from_env
 
 
 class MDPSimulator:
@@ -50,7 +50,7 @@ class EnvSimulator:
 
 def make_simulator(env, rng: np.random.Generator):
     """The tabular model when the environment has one, otherwise copies of the environment."""
-    base = env.unwrapped
-    if isinstance(getattr(base, "mdp", None), TabularMDP) and env.observation_space == base.observation_space:
-        return MDPSimulator(base.mdp, rng)
-    return EnvSimulator(env, rng)
+    try:
+        return MDPSimulator(mdp_from_env(env), rng)
+    except ValueError:  # no finite model
+        return EnvSimulator(env, rng)

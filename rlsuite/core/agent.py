@@ -30,6 +30,17 @@ if TYPE_CHECKING:
     from .runner import Transition
 
 
+def agent_rng(seed: int | None, stream: int = 1) -> np.random.Generator:
+    """Random stream of an agent, distinct from `np.random.default_rng(seed)`, which Gymnasium uses.
+
+    With identical streams the agent's action and the environment's next transition would be drawn from the same
+    numbers whenever both got the same seed. The two would be correlated and the simulated MDP would be a
+    different one, without any visible error. `stream` separates several generators within one agent, for
+    example the policy and the internal simulator of a planner.
+    """
+    return np.random.default_rng() if seed is None else np.random.default_rng([seed, 0xA6E27, stream])
+
+
 class Agent(ABC):
     """An online decision maker. `obs` is whatever the agent treats as its state (S&B §17.3)."""
 
@@ -55,6 +66,13 @@ class Agent(ABC):
     @abstractmethod
     def act(self, obs) -> Any:
         """Action of the learned policy, without learning or deliberate exploration."""
+
+    def reset(self) -> None:  # noqa: B027  (optional hook)
+        """Forget what `act` remembers within an episode; called before each evaluation episode.
+
+        Most agents are memoryless and need nothing here. Agents that commit to an option, or that carry a
+        belief or a recurrent state, clear it.
+        """
 
     def save(self, path: str | Path) -> None:
         Path(path).write_bytes(pickle.dumps(self))
@@ -95,7 +113,7 @@ class Planner(ActingAgent):
 
     def __init__(self, mdp: TabularMDP, *, seed: int | None = None):
         self.mdp = mdp
-        self.rng = np.random.default_rng(seed)
+        self.rng = agent_rng(seed)
         self.solution: Solution | None = None
 
     @classmethod

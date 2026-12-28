@@ -4,7 +4,7 @@ from __future__ import annotations
 
 import numpy as np
 
-from ..core.agent import Agent
+from ..core.agent import Agent, agent_rng
 from .online import _discrete
 from .policies import argmax
 
@@ -19,7 +19,7 @@ class BanditAgent(Agent):
         self.k, self.t = k, 0
         self.N = np.zeros(k, np.int64)
         self.Q = np.zeros(k)
-        self.rng = np.random.default_rng(seed)
+        self.rng = agent_rng(seed)
 
     @classmethod
     def for_env(cls, env, **kwargs):

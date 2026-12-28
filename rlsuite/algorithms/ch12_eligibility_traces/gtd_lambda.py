@@ -4,6 +4,7 @@ Book:         S&B §12.11.
 Rule:         z <- rho (gamma lam z + x)
               w <- w + alpha delta z - alpha gamma (1-lam) (z'v) x'
               v <- v + beta delta z - beta (v'x) x
+              For lam = 0 this is TDC, except that TDC also multiplies the last term by rho.
 Convergence:  Off-policy, for linear v, to the minimum of the projected Bellman error of T^(lambda), with two time
               scales (Maei, 2011).
 Cost:         O(d) per step, three vectors.

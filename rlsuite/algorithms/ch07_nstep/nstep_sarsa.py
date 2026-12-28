@@ -23,6 +23,7 @@ class NStepSarsa(NStepMixin, TabularControl):
     def __init__(self, *args, n=4, expected=False, **kwargs):
         super().__init__(*args, **kwargs)
         self.n, self.expected = n, expected
+        self.next_action_first = not expected
 
     def _backup(self, window, s2, a2, done):
         if done:
